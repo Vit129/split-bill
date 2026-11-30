@@ -1,18 +1,19 @@
 import { test, expect } from '@playwright/test';
+import { SushiPage } from '../pages/sushi-page.ts';
 
 test('[FE-IT] sushi screen lists all five brands with their plates', async ({ page }) => {
-  await page.goto('/#sushi');
-  await page.waitForSelector('.plate-row');
-  await expect(page.locator('.brand-tab')).toHaveCount(5);
-  await page.locator('.brand-tab', { hasText: 'Ginza Onodera' }).click();
+  const sushi = new SushiPage(page);
+  await sushi.goto();
+  await expect(sushi.brandTabs()).toHaveCount(5);
+  await sushi.brandTab('Ginza Onodera').click();
   await expect(page).toHaveURL(/#sushi$/);
-  await expect(page.locator('#sushi-screen')).toBeVisible();
-  await expect(page.locator('.plate-row')).toHaveCount(7);
+  await expect(sushi.screen('sushi')).toBeVisible();
+  await expect(sushi.plateRows()).toHaveCount(7);
 });
 
 test('[FE-IT] split: Katsu Midori plate table shows all 12 patterns on the sushi screen', async ({ page }) => {
-  await page.goto('/#sushi');
-  await page.waitForSelector('.plate-row');
-  await page.locator('.brand-tab', { hasText: 'Katsu Midori' }).click();
-  await expect(page.locator('.plate-row')).toHaveCount(12);
+  const sushi = new SushiPage(page);
+  await sushi.goto();
+  await sushi.brandTab('Katsu Midori').click();
+  await expect(sushi.plateRows()).toHaveCount(12);
 });

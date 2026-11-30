@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeSplit, type SplitItem, type SplitSettings } from '../src/logic/split.ts';
+import { computeSplit, rateFor, type SplitItem, type SplitSettings } from '../src/logic/split.ts';
+import { buildSplitSummary } from '../src/logic/split-text.ts';
+import { STRINGS } from '../src/strings/th.ts';
 import { evaluateExpression } from '../src/logic/expr.ts';
 import { lcg } from './fixtures/billing.fixtures.ts';
 
@@ -114,4 +116,23 @@ test('[BE-IT] buffet 599 ฿ with bill rules: SC 59.90 and VAT 46.12 shown separ
   assert.equal(r.persons[0]?.scSatang, 5990);
   assert.equal(r.persons[0]?.vatSatang, 4612);
   assert.equal(r.totalSatang, 70502);
+});
+
+test('[BE-UT] roundUp: the rounding line explains the gap between the parts and the person total', () => {
+  const people = [{ id: 'p', name: 'P', paid: false }];
+  const r = computeSplit([item('a', 100.5, ['p'])], ['p'], { ...base, roundUp: true });
+  const p = r.persons[0];
+  assert.equal(p?.scSatang, 1005);
+  assert.equal(p?.vatSatang, 774);
+  assert.equal(p?.totalSatang, 11900);
+  assert.equal(p?.roundingSatang, 71);
+  assert.equal((p?.foodSatang ?? 0) + (p?.scSatang ?? 0) + (p?.vatSatang ?? 0) + (p?.roundingSatang ?? 0), p?.totalSatang);
+  assert.ok(buildSplitSummary('t', '', people, r).includes(STRINGS.BILL_SUMMARY_ROUNDING('0.71 ฿')));
+  const off = computeSplit([item('a', 100.5, ['p'])], ['p'], base);
+  assert.equal(off.persons[0]?.roundingSatang, 0);
+  assert.ok(!buildSplitSummary('t', '', people, off).includes(STRINGS.BILL_SUMMARY_ROUNDING('')));
+});
+
+test('[BE-UT] an unknown tax rule means no tax instead of a crash', () => {
+  assert.deepEqual(rateFor('bogus' as never, { sc: 10, vat: 7 }), { sc: 0, vat: 0 });
 });

@@ -5,6 +5,15 @@ import type { View } from './view-model.ts';
 
 type PlateLine = { nameKey: string; count: number; price: number };
 
+// Shares from allocate() can differ by 1 satang: show min–max instead of the first share.
+export function perPersonAmount(shares: readonly { grandSatang: number }[]): string {
+  const amounts = shares.map((s) => s.grandSatang);
+  const min = Math.min(...amounts);
+  const max = Math.max(...amounts);
+  if (amounts.length === 0) return formatBaht(0);
+  return min === max ? formatBaht(min) : STRINGS.AMOUNT_RANGE(formatBaht(min), formatBaht(max));
+}
+
 export function buildSummaryText(view: View): string {
   const { brand, bill } = view;
   const lines: string[] = [STRINGS.SUMMARY_HEADER(brand.shortName)];
@@ -26,8 +35,7 @@ export function buildSummaryText(view: View): string {
   lines.push('------------------------');
   if (view.mode === 'table') {
     const n = view.equalShares.length;
-    const per = n > 0 ? formatBaht(view.equalShares[0]?.grandSatang ?? 0) : formatBaht(0);
-    lines.push(STRINGS.SUMMARY_EQUAL(n, per));
+    lines.push(STRINGS.SUMMARY_EQUAL(n, perPersonAmount(view.equalShares)));
     for (const s of view.equalShares) lines.push(`- ${s.name}: ${formatBaht(s.grandSatang)}`);
   } else {
     lines.push(STRINGS.SUMMARY_PERSON(view.shares.length));

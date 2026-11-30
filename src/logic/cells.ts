@@ -89,6 +89,20 @@ export function isValidCell(key: string, cell: unknown): cell is Cell {
   return parsed !== null && validValue(parsed, cell['v']);
 }
 
+const clampInt = (x: unknown, min: number, max: number): unknown =>
+  typeof x === 'number' && Number.isInteger(x) ? Math.min(max, Math.max(min, x)) : x;
+
+// For data saved on this device: pulls an out-of-range plate count (0..999) or extra
+// quantity (1..99) back into range. Other cells are returned unchanged.
+export function repairCell(key: string, cell: unknown): unknown {
+  if (!isObj(cell) || cell['v'] === null) return cell;
+  const parsed = parseKey(key);
+  const v = cell['v'];
+  if (parsed?.kind === 'plate') return { ...cell, v: clampInt(v, 0, 999) };
+  if (parsed?.kind === 'extra' && isObj(v)) return { ...cell, v: { ...v, q: clampInt(v['q'], 1, 99) } };
+  return cell;
+}
+
 // Local write. Time never goes backwards for a key, so a local edit always wins over the older copy.
 export function setCell(cells: Cells, key: string, value: unknown, now: number = Date.now()): Cells {
   const prev = cells[key];

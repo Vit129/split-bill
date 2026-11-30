@@ -22,7 +22,7 @@ let data: SplitData = loadSplit() ?? freshData();
 let ui: SplitUi = freshUi(data);
 let activePointer: number | null = null;
 let renderPending = false;
-let pointerEndFrame = 0;
+let pointerEndTimer: ReturnType<typeof setTimeout> | undefined;
 
 function freshData(): SplitData {
   const d = defaultSplitData();
@@ -155,7 +155,7 @@ function setSettings(patch: Partial<SplitData['settings']>): void {
 }
 
 function setTaxRate(part: 'sc' | 'vat', raw: string): void {
-  setSettings({ taxRates: { ...data.settings.taxRates, [part]: Math.max(0, Number(raw) || 0) } });
+  setSettings({ taxRates: { ...data.settings.taxRates, [part]: Math.min(100, Math.max(0, Number(raw) || 0)) } });
 }
 
 const clickActions: Record<string, (el: HTMLElement) => void> = {
@@ -279,34 +279,39 @@ const changeActions: Record<string, (el: HTMLInputElement) => void> = {
   round(el) { setSettings({ roundUp: el.checked }); },
 };
 
+function clearActivePointer(): void {
+  clearTimeout(pointerEndTimer);
+  activePointer = null;
+}
+
 splitRoot.addEventListener('pointerdown', (event) => {
   if (!event.isPrimary || event.button !== 0) return;
-  cancelAnimationFrame(pointerEndFrame);
+  clearTimeout(pointerEndTimer);
   activePointer = event.pointerId;
 });
 
 function finishPointer(event: PointerEvent): void {
   if (event.pointerId !== activePointer) return;
-  // Let the browser dispatch the click and any default form action before replacing its target.
-  pointerEndFrame = requestAnimationFrame(() => {
+  // On touch, pointerup fires before compatibility mouse/focus/click events; wait for click or fallback.
+  clearTimeout(pointerEndTimer);
+  pointerEndTimer = setTimeout(() => {
     activePointer = null;
     if (renderPending) render();
-  });
+  }, 50);
 }
 
 window.addEventListener('pointerup', finishPointer, true);
 window.addEventListener('pointercancel', finishPointer, true);
 
 splitRoot.addEventListener('click', (event) => {
+  clearActivePointer();
   const target = event.target;
-  if (!(target instanceof Element)) return;
-  const el = target.closest<HTMLElement>('[data-split-action]');
-  if (!el) return;
-  const handler = clickActions[el.dataset['splitAction'] ?? ''];
-  if (handler) {
-    activePointer = null;
-    void handler(el);
+  if (target instanceof Element) {
+    const el = target.closest<HTMLElement>('[data-split-action]');
+    const handler = el ? clickActions[el.dataset['splitAction'] ?? ''] : undefined;
+    if (el && handler) void handler(el);
   }
+  if (renderPending) render();
 });
 
 splitRoot.addEventListener('change', (event) => {
@@ -332,7 +337,7 @@ splitRoot.addEventListener('submit', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLFormElement)) return;
   event.preventDefault();
-  activePointer = null;
+  clearActivePointer();
   if (target.dataset['splitForm'] === 'person') addPerson();
   if (target.dataset['splitForm'] === 'item') saveItem();
 });
