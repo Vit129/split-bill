@@ -1,6 +1,6 @@
 # Architecture
 
-TypeScript + Vite browser app. `src/` is organized by responsibility; the layer boundaries below are repository rules checked by reviewing the table and searching the source.
+TypeScript + Vite browser app. `src/` is organized by responsibility; the layer boundaries below are repository rules enforced by `tests/architecture-guard.test.ts` (run by `npm test`).
 
 ## Layer map
 
@@ -12,9 +12,10 @@ TypeScript + Vite browser app. `src/` is organized by responsibility; the layer 
 | Integrations | `src/integrations/` | Logic | Browser storage and peer sharing I/O; no calculation or presentation rules. |
 | UI | `src/ui/` | Logic, config, strings and integrations | Rendering and event handling. CSS uses typography and colour variables; it does not define hex colours or numeric font sizes. |
 | Unit tests and fixtures | `tests/`, `tests/fixtures/` | Application modules and fixtures | Headless unit tests run with Node's test runner. |
-| Browser tests | `tests/web/` | Running app through Playwright | Browser-level checks. |
+| Browser tests | `tests/web/` | Page objects, running app through Playwright | Browser-level checks: specs hold scenarios and assertions only. |
+| Page objects | `tests/pages/` | Playwright, `STRINGS` | Every locator and page action for the browser tests (`sushi-page.ts`, `split-page.ts`, shared `shell-page.ts`). |
 
-No static architecture check is configured. Review changes against this table. To locate likely rule violations, use:
+`tests/architecture-guard.test.ts` enforces these rules on `src/` with comments stripped: Thai text, hex colours, numeric font sizes, logic-layer imports and browser APIs, and that every `STRINGS` key, brand text key and preset key exists. Its messages name the fix. To locate likely violations by hand, the same checks as `rg` commands:
 
 ```bash
 rg -n '[ก-๙]' src -g '!src/strings/th.ts'
@@ -23,9 +24,9 @@ rg -n 'font-size\s*:\s*[0-9]' src
 rg -n 'document\.|localStorage|fetch\(|RTCPeerConnection|from ["\x27].*(ui|integrations)' src/logic
 ```
 
-Review search matches manually: Thai in comments and the baht sign next to prices are allowed.
+The `rg` matches include Thai in comments and the baht sign next to prices, which are allowed; the guard test ignores them.
 
-Accepted exception: browser tests (`tests/web/*.spec.ts`) import the `STRINGS` keys from `src/strings/th.ts` so their expected text comes from the translator. This is the only place a test may import from `src/`; it is accepted by the owner (2026-11-22), not a violation. The import search is a locator; inspect imports and browser APIs in each changed logic file.
+Accepted exception: browser tests and page objects (`tests/web/*.spec.ts`, `tests/pages/*.ts`) import the `STRINGS` keys from `src/strings/th.ts` so their expected text comes from the translator. This is the only place a test may import from `src/`; it is accepted by the owner (2026-11-22), not a violation. The import search is a locator; inspect imports and browser APIs in each changed logic file.
 
 ## Data model
 

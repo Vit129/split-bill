@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
+import { SplitPage } from '../pages/split-page.ts';
+import { SushiPage } from '../pages/sushi-page.ts';
 
 test('[FE-IT] tabs switch screens with a click and the choice survives a reload', async ({ page }) => {
-  await page.goto('/#sushi');
-  await page.waitForSelector('.plate-row');
-  await page.locator('.tab[data-screen="split"]').click();
+  const sushi = new SushiPage(page);
+  const split = new SplitPage(page);
+  await sushi.goto();
+  await sushi.tab('split').click();
   await expect(page).toHaveURL(/#split$/);
-  await expect(page.locator('#split-screen')).toBeVisible();
+  await expect(split.screen('split')).toBeVisible();
   await page.reload();
-  await expect(page.locator('#split-root .card').first()).toBeVisible();
-  await expect(page.locator('.tab[data-screen="split"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(split.firstCard()).toBeVisible();
+  await expect(split.tab('split')).toHaveAttribute('aria-selected', 'true');
 });

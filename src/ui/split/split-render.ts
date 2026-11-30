@@ -208,6 +208,7 @@ function personCard(p: PersonResult, data: SplitData, ui: SplitUi): string {
   const name = person?.name ?? '';
   const paid = person?.paid ?? false;
   const open = ui.expanded.includes(p.id);
+  const foodOnly = p.foodSatang - p.drinkSatang - p.alcoholSatang;
   const lines = p.lines.map((l) => `<div class="kv small"><span>${esc(l.name)}${l.splitCount > 1 ? ` <span class="muted">(÷${l.splitCount})</span>` : ''}</span><span class="tabular">${baht(l.shareSatang)}</span></div>`).join('');
   return `<div class="person${paid ? ' is-paid' : ''}">
     <div class="row-between">
@@ -216,9 +217,12 @@ function personCard(p: PersonResult, data: SplitData, ui: SplitUi): string {
         ${esc(paid ? txt('BILL_PAID') : txt('BILL_UNPAID'))}</button>
     </div>
     <div class="amt tabular">฿${baht(p.totalSatang)}</div>
-    <div class="kv small muted"><span>${esc(txt('BILL_PART_FOOD'))}</span><span class="tabular">${baht(p.foodSatang)}</span></div>
+    ${foodOnly > 0 || (p.drinkSatang === 0 && p.alcoholSatang === 0) ? `<div class="kv small muted"><span>${esc(txt('BILL_PART_FOOD'))}</span><span class="tabular">${baht(foodOnly)}</span></div>` : ''}
+    ${p.drinkSatang > 0 ? `<div class="kv small muted"><span>${esc(txt('BILL_PART_DRINK'))}</span><span class="tabular">${baht(p.drinkSatang)}</span></div>` : ''}
+    ${p.alcoholSatang > 0 ? `<div class="kv small muted"><span>${esc(txt('BILL_PART_ALCOHOL'))}</span><span class="tabular">${baht(p.alcoholSatang)}</span></div>` : ''}
     <div class="kv small muted"><span>${esc(txt('BILL_PART_SC'))}</span><span class="tabular">${baht(p.scSatang)}</span></div>
     <div class="kv small muted"><span>${esc(txt('BILL_PART_VAT'))}</span><span class="tabular">${baht(p.vatSatang)}</span></div>
+    ${p.roundingSatang > 0 ? `<div class="kv small muted"><span>${esc(txt('BILL_PART_ROUNDING'))}</span><span class="tabular">${baht(p.roundingSatang)}</span></div>` : ''}
     ${p.discountSatang > 0 ? `<div class="kv small ok"><span>${esc(txt('BILL_PART_DISCOUNT'))}</span><span class="tabular">-${baht(p.discountSatang)}</span></div>` : ''}
     <button type="button" class="link-btn" data-split-action="expand" data-id="${esc(p.id)}">${esc(open ? txt('BILL_HIDE_LINES') : txt('BILL_SHOW_LINES'))}</button>
     ${open ? `<div class="lines">${lines}</div>` : ''}

@@ -24,6 +24,7 @@ export function buildSplitSummary(
     const mark = person.paid ? '✅' : '🔸';
     lines.push(`${mark} ${STRINGS.BILL_SUMMARY_PERSON(person.name, formatBaht(p.totalSatang))}`);
     lines.push(STRINGS.BILL_SUMMARY_TAX(`${formatBaht(p.scSatang)} ฿`, `${formatBaht(p.vatSatang)} ฿`));
+    if (p.roundingSatang > 0) lines.push(STRINGS.BILL_SUMMARY_ROUNDING(`${formatBaht(p.roundingSatang)} ฿`));
   }
   if (note.trim()) {
     lines.push('------------------------');

@@ -42,6 +42,9 @@ const ui: UiState = {
 
 let cells: Cells = loadCells();
 let session: SyncSession | null = null; // the active share connection
+let activePointer: number | null = null;
+let renderPending = false;
+let pointerEndTimer: ReturnType<typeof setTimeout> | undefined;
 
 const randomId = (len: number): string => Math.random().toString(36).slice(2, 2 + len).padEnd(len, '0');
 const newPersonId = (): string => `p_${randomId(8)}`;
@@ -89,10 +92,28 @@ function applyTokens(brandId: BrandId): void {
 }
 
 function render(): void {
+  // A field's change can run between pointerdown and click/focus on the next control.
+  if (activePointer !== null) {
+    renderPending = true;
+    return;
+  }
+  const focused = document.activeElement;
+  const keepFocus = renderPending && focused instanceof HTMLInputElement && root.contains(focused);
+  const caret = keepFocus && focused.type === 'text' ? [focused.selectionStart, focused.selectionEnd] as const : null;
+  renderPending = false;
   const s = currentState();
   const view = buildView(s, currentOwner(s));
   applyTokens(s.brandId);
   root.innerHTML = renderBody(s, view, ui);
+  if (keepFocus) {
+    const field = Array.from(root.querySelectorAll<HTMLInputElement>('input')).find((input) =>
+      input.dataset['change'] === focused.dataset['change']
+      && input.dataset['person'] === focused.dataset['person']
+      && input.dataset['plate'] === focused.dataset['plate']
+      && input.name === focused.name);
+    field?.focus({ preventScroll: true });
+    if (field && caret) field.setSelectionRange(caret[0], caret[1]);
+  }
   modalRoot.innerHTML = [
     SHARE_ENABLED && ui.share.open ? renderShare(ui.share, session !== null) : '',
     ui.clearOpen ? renderClear(BRANDS[s.brandId]) : '',
@@ -153,7 +174,7 @@ function addExtra(name: string, price: number, qty: number): void {
     (e) => e.name === name && e.price === price && e.owner === owner,
   );
   if (existing) {
-    commit([[cellsKey.extra(brandId, existing.id), { n: name, p: price, q: existing.qty + qty, o: owner }]]);
+    commit([[cellsKey.extra(brandId, existing.id), { n: name, p: price, q: Math.min(99, existing.qty + qty), o: owner }]]);
   } else {
     commit([[cellsKey.extra(brandId, newExtraId()), { n: name, p: price, q: qty, o: owner }]]);
   }
@@ -172,6 +193,16 @@ function removePerson(personId: string): void {
     return;
   }
   const removed = s.people.find((p) => p.id === personId);
+  // Plate counts are capped at 999: refuse rather than silently drop plates from the bill.
+  const overLimit = BRAND_ORDER.some((brandId) => {
+    const data = s.brands[brandId];
+    return BRANDS[brandId].plates.some((plate) =>
+      (data.plates[personId]?.[plate.id] ?? 0) + (data.plates['shared']?.[plate.id] ?? 0) > 999);
+  });
+  if (overLimit) {
+    toast(STRINGS.ERR_PLATES_OVER_LIMIT);
+    return;
+  }
   const changes: [string, unknown][] = [[cellsKey.person(personId), null]];
   for (const brandId of BRAND_ORDER) {
     const data = s.brands[brandId];
@@ -180,7 +211,7 @@ function removePerson(personId: string): void {
     for (const plate of BRANDS[brandId].plates) {
       const moved = personCounts[plate.id] ?? 0;
       if (moved > 0) {
-        changes.push([cellsKey.plate(brandId, 'shared', plate.id), Math.min(999, (sharedCounts[plate.id] ?? 0) + moved)]);
+        changes.push([cellsKey.plate(brandId, 'shared', plate.id), (sharedCounts[plate.id] ?? 0) + moved]);
       }
       if (personCounts[plate.id] !== undefined) changes.push([cellsKey.plate(brandId, personId, plate.id), null]);
     }
@@ -316,11 +347,20 @@ const actions: Record<string, Handler> = {
     if (mode === currentState().mode) return;
     commit([['cfg:mode', mode]]);
   },
-  target(el) {
+  target(el, event) {
     const target = el.dataset['target'] ?? null;
     if (target === ui.target) return;
     ui.target = target;
+    // Tapping a name field selects that person; render() rebuilds the DOM, so put the focus back.
+    const field = event.target instanceof HTMLInputElement ? event.target : null;
+    const person = field?.dataset['person'];
+    const caret = field ? [field.selectionStart, field.selectionEnd] as const : null;
     render();
+    if (field && person && caret) {
+      const again = root.querySelector<HTMLInputElement>(`input[data-person="${CSS.escape(person)}"]`);
+      again?.focus({ preventScroll: true });
+      again?.setSelectionRange(caret[0], caret[1]);
+    }
   },
   plate(el) {
     const s = currentState();
@@ -341,7 +381,7 @@ const actions: Record<string, Handler> = {
     const s = currentState();
     const ex = s.brands[s.brandId].extras.find((e) => e.id === el.dataset['id']);
     if (!ex) return;
-    const qty = ex.qty + Number(el.dataset['delta']);
+    const qty = Math.min(99, ex.qty + Number(el.dataset['delta']));
     commit([[cellsKey.extra(s.brandId, ex.id), qty <= 0 ? null : { n: ex.name, p: ex.price, q: qty, o: ex.owner }]]);
   },
   discount(el) {
@@ -432,13 +472,40 @@ const changes: Record<string, ChangeHandler> = {
   },
 };
 
+function clearActivePointer(): void {
+  clearTimeout(pointerEndTimer);
+  activePointer = null;
+}
+
+root.addEventListener('pointerdown', (event) => {
+  if (!event.isPrimary || event.button !== 0) return;
+  clearTimeout(pointerEndTimer);
+  activePointer = event.pointerId;
+});
+
+function finishPointer(event: PointerEvent): void {
+  if (event.pointerId !== activePointer) return;
+  // On touch, pointerup fires before compatibility mouse/focus/click events; wait for click or fallback.
+  clearTimeout(pointerEndTimer);
+  pointerEndTimer = setTimeout(() => {
+    activePointer = null;
+    if (renderPending) render();
+  }, 50);
+}
+
+window.addEventListener('pointerup', finishPointer, true);
+window.addEventListener('pointercancel', finishPointer, true);
+
 document.addEventListener('click', (event) => {
+  clearActivePointer();
   const target = event.target;
   if (!(target instanceof Element)) return;
   const el = target.closest<HTMLElement>('[data-action]');
-  if (!el) return;
-  const handler = actions[el.dataset['action'] ?? ''];
-  if (handler) void handler(el, event);
+  if (el) {
+    const handler = actions[el.dataset['action'] ?? ''];
+    if (handler) void handler(el, event);
+  }
+  if (renderPending) render();
 });
 
 document.addEventListener('change', (event) => {
@@ -460,6 +527,7 @@ document.addEventListener('submit', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLFormElement) || !target.matches('[data-form="custom"]')) return;
   event.preventDefault();
+  clearActivePointer();
   const field = (n: string): HTMLInputElement => {
     const el = target.querySelector<HTMLInputElement>(`[name="${n}"]`);
     if (!el) throw new Error(`Missing field ${n}`);

@@ -1,0 +1,69 @@
+// Page object for the sushi plate-counter screen. Specs call these methods, never raw locators.
+import type { Locator } from '@playwright/test';
+import { ShellPage } from './shell-page.ts';
+
+export class SushiPage extends ShellPage {
+  async goto(): Promise<void> {
+    await this.page.goto('/#sushi');
+    await this.page.waitForSelector('.plate-row');
+  }
+
+  // Replaces what is saved on this device, then reloads.
+  async seedStorage(key: string, value: unknown): Promise<void> {
+    await this.page.evaluate(([k, v]) => localStorage.setItem(k as string, JSON.stringify(v)), [key, value]);
+    await this.page.reload();
+    await this.page.waitForSelector('.plate-row');
+  }
+
+  async installClipboardSpy(): Promise<void> {
+    await this.page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: { writeText: async (text: string) => sessionStorage.setItem('copied-bill', text) },
+      });
+    });
+  }
+
+  copiedText(): Promise<string | null> {
+    return this.page.evaluate(() => sessionStorage.getItem('copied-bill'));
+  }
+
+  brandTabs(): Locator { return this.page.locator('.brand-tab'); }
+  brandTab(name: string): Locator { return this.page.locator('.brand-tab', { hasText: name }); }
+  plateRows(): Locator { return this.page.locator('.plate-row'); }
+  shareButton(): Locator { return this.page.locator('[data-action="open-share"]'); }
+  grandTotal(): Locator { return this.page.locator('.grand strong'); }
+  receipt(): Locator { return this.page.locator('.receipt'); }
+  toast(): Locator { return this.page.locator('#toast'); }
+  copyButton(name: string): Locator { return this.page.getByRole('button', { name }); }
+
+  async addPlate(color: string): Promise<void> {
+    await this.page.locator(`[data-action="plate"][data-plate="${color}"][data-delta="1"]`).first().click();
+  }
+
+  async applyDiscount(amount: number): Promise<void> {
+    await this.page.locator(`[data-action="discount"][data-amount="${amount}"]`).click();
+  }
+
+  // Opens the screen without waiting for plates (for specs that must install init scripts first).
+  async gotoNoWait(): Promise<void> {
+    await this.page.goto('/#sushi');
+  }
+
+  async addCustomExtra(name: string, price: string, qty = '1'): Promise<void> {
+    const form = this.page.locator('[data-form="custom"]');
+    await form.locator('[name="extraName"]').fill(name);
+    await form.locator('[name="extraPrice"]').fill(price);
+    await form.locator('[name="extraQty"]').fill(qty);
+    await form.locator('button[type="submit"]').click();
+  }
+
+  async setMode(mode: 'table' | 'person'): Promise<void> {
+    await this.page.locator(`[data-action="mode"][data-mode="${mode}"]`).click();
+  }
+
+  personNameInput(index: number): Locator { return this.page.locator('.person-chip input[data-change="person-name"]').nth(index); }
+  removePersonButton(index: number): Locator { return this.page.locator('.person-chip [data-action="remove-person"]').nth(index); }
+  activeNameInput(): Locator { return this.page.locator('.person-chip.is-active input'); }
+  extraQty(): Locator { return this.page.locator('.extra-row .qty'); }
+  plateInput(color: string): Locator { return this.page.locator(`input[data-change="plate-input"][data-plate="${color}"]`); }
+}

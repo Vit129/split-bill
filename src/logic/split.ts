@@ -41,6 +41,7 @@ export interface PersonResult {
   discountSatang: number;
   scSatang: number;
   vatSatang: number;
+  roundingSatang: number; // round-up amount added to this person's total (0 without roundUp)
   totalSatang: number;
   lines: PersonLine[];
 }
@@ -63,6 +64,7 @@ export function rateFor(rule: TaxRule, rates: { sc: number; vat: number }): { sc
     case 'sc': return { sc, vat: 0 };
     case 'vat': return { sc: 0, vat };
     case 'sc_vat': return { sc, vat };
+    default: return { sc: 0, vat: 0 }; // unknown rule from bad saved data: no tax rather than a crash
   }
 }
 
@@ -132,8 +134,8 @@ export function computeSplit(items: readonly SplitItem[], personIds: readonly st
   const persons: PersonResult[] = personIds.map((id, i) => {
     const sc = scParts[i] ?? 0;
     const vat = vatParts[i] ?? 0;
-    let total = (net[i] ?? 0) + sc + vat;
-    if (s.roundUp) total = Math.ceil(total / 100) * 100;
+    const exact = (net[i] ?? 0) + sc + vat;
+    const total = s.roundUp ? Math.ceil(exact / 100) * 100 : exact;
     return {
       id,
       foodSatang: food[i] ?? 0,
@@ -142,6 +144,7 @@ export function computeSplit(items: readonly SplitItem[], personIds: readonly st
       discountSatang: discountParts[i] ?? 0,
       scSatang: sc,
       vatSatang: vat,
+      roundingSatang: total - exact,
       totalSatang: total,
       lines: lines[i] ?? [],
     };

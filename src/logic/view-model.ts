@@ -10,6 +10,16 @@ const plateCount = (brand: BrandDef, counts: Record<string, number>): number =>
   sum(brand.plates.map((p) => counts[p.id] ?? 0));
 const extrasSatang = (list: readonly ExtraItem[]): number => sum(list.map((e) => e.price * e.qty * 100));
 
+// The shared plate counts plus those of owners that are neither 'table', 'shared' nor a current person.
+function withOrphanPlates(plates: Record<string, Record<string, number>>, personIds: ReadonlySet<string>): Record<string, number> {
+  const merged: Record<string, number> = { ...plates['shared'] };
+  for (const [owner, counts] of Object.entries(plates)) {
+    if (owner === 'table' || owner === 'shared' || personIds.has(owner)) continue;
+    for (const [plate, n] of Object.entries(counts)) merged[plate] = (merged[plate] ?? 0) + n;
+  }
+  return merged;
+}
+
 // Which owners a screen can count into: 'table' in table mode; 'shared' and each person in person mode.
 export function ownersFor(state: AppState): string[] {
   if (state.mode === 'table') return ['table'];
@@ -92,7 +102,9 @@ export function buildView(state: AppState, target: string): View {
     };
   }
 
-  const sharedSatang = plateSatang(brand, data.plates['shared'] ?? {}) + extrasSatang(extrasFor('shared'));
+  // Plates owned by an id that is no longer a person (removed on another device) join the shared pool, like extras do.
+  const sharedCounts = withOrphanPlates(data.plates, personIds);
+  const sharedSatang = plateSatang(brand, sharedCounts) + extrasSatang(extrasFor('shared'));
   const people = state.people.map((p) => {
     const counts = data.plates[p.id] ?? {};
     return {
@@ -110,7 +122,7 @@ export function buildView(state: AppState, target: string): View {
     serviceCharge: data.sc,
     equalTaxSplit: state.equalTaxSplit,
   });
-  const allCounts = [data.plates['shared'] ?? {}, ...state.people.map((p) => data.plates[p.id] ?? {})];
+  const allCounts = [sharedCounts, ...state.people.map((p) => data.plates[p.id] ?? {})];
   const allPlates = brand.plates.map((p) => ({
     ...p,
     count: sum(allCounts.map((c) => c[p.id] ?? 0)),
@@ -129,7 +141,10 @@ export function buildView(state: AppState, target: string): View {
 export function brandPlateTotal(state: AppState, brandId: BrandId): number {
   const brand = BRANDS[brandId];
   const data = state.brands[brandId];
-  return sum(ownersFor(state).map((o) => plateCount(brand, data.plates[o] ?? {})));
+  if (state.mode === 'table') return plateCount(brand, data.plates['table'] ?? {});
+  const personIds = new Set(state.people.map((p) => p.id));
+  return plateCount(brand, withOrphanPlates(data.plates, personIds))
+    + sum(state.people.map((p) => plateCount(brand, data.plates[p.id] ?? {})));
 }
 
 export interface BudgetStatus {

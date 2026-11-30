@@ -5,6 +5,7 @@ import { STRINGS } from '../strings/th.ts';
 import { esc } from '../logic/escape.ts';
 import { SHARE_ENABLED } from '../config/features.ts';
 import { formatBaht } from '../logic/money.ts';
+import { perPersonAmount } from '../logic/bill-text.ts';
 import { brandPlateTotal, budgetStatus, type PlateRow, type View } from '../logic/view-model.ts';
 import type { AppState } from '../logic/cells.ts';
 
@@ -213,7 +214,7 @@ function extrasCard(view: View): string {
 function tableSplit(state: AppState, view: View): string {
   const rows = view.equalShares.map((s) => `<div class="split-row"><span>${esc(s.name)}</span>
     <strong>${baht(s.grandSatang)} ฿</strong></div>`).join('');
-  const per = view.equalShares[0] ? baht(view.equalShares[0].grandSatang) : baht(0);
+  const per = perPersonAmount(view.equalShares);
   return `<div class="split">
     <div class="row-between"><h3>${esc(STRINGS.SPLIT_EQUAL_TITLE)} ${esc(STRINGS.PEOPLE_COUNT(state.people.length))}</h3>
       <span class="small muted">${esc(STRINGS.SPLIT_PER_PERSON)} ${per} ฿</span></div>
