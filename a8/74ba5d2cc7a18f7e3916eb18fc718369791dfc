@@ -1,0 +1,107 @@
+src/integrations/split-storage.ts
+  s_d708f21f8b119a::t_eca38cb3516de8 33-71,76-85
+src/ui/split/split-render.ts
+  s_d708f21f8b119a::t_1ef93ca2f993e0 211,220-222,225
+tests/pages/sushi-page.ts
+  s_d708f21f8b119a::t_c4db327cf6997b 2
+  s_d708f21f8b119a::t_f89892694042a4 66-67
+  s_d708f21f8b119a::t_0553dc30f4986d 47-52,56
+  s_d708f21f8b119a::t_1ff2a6e0dd8ee8 1,3-46,53-55,57-65,68-69
+src/ui/app.ts
+  s_d708f21f8b119a::t_9aebe81fa57437 101,109,177,196-205,214,350,354-357,359-363,384,491
+  s_58d30659668196::t_967d894b7439a8 45-47,95-100,102-103,108,110-116,475-490,492-498,500,504-508,530
+tests/web/sushi.spec.ts
+  s_d708f21f8b119a::t_74ce1339a0594d 45-46
+  s_d708f21f8b119a::t_32801da99d5fb9 49-66
+  s_d708f21f8b119a::t_4dbe40d902a26c 67-74
+  s_d708f21f8b119a::t_f3fbaf19c68b44 3-6,9-14,18-20,24-25,27-33,36-44,47-48,75-87
+  s_d708f21f8b119a::t_7357a65bf54f32 26
+  s_1af9b8a5a4d097::t_f524b3ce45dc88 88
+.github/workflows/pages.yml
+  s_d708f21f8b119a::t_9f6af09bab2ff2 12,14,39-41
+src/logic/split-text.ts
+  s_d708f21f8b119a::t_1ef93ca2f993e0 27
+src/logic/split.ts
+  s_d708f21f8b119a::t_22543640df60bb 44,67,137-138,147
+tests/web/menu.spec.ts
+  s_d708f21f8b119a::t_75ea4828fabecb 2-3,6-9,11,13-14
+tests/pages/split-page.ts
+  s_d708f21f8b119a::t_c4db327cf6997b 2
+  s_d708f21f8b119a::t_26d3929ca789ab 1,3-62,72-100
+  s_d708f21f8b119a::t_b7f48d5e7da63a 63-71
+src/ui/split/split-app.ts
+  s_d708f21f8b119a::t_9aebe81fa57437 158
+  s_1af9b8a5a4d097::t_3604e9b2aa0055 25,282-286,289,295-297,300,307,309-312,314,340
+tests/architecture-guard.test.ts
+  s_d708f21f8b119a::t_b75e1c36eaf422 138,140,149-150
+  s_d708f21f8b119a::t_f9f5310ded4918 1-137,139,141-148,151-154
+tests/web/brands.spec.ts
+  s_d708f21f8b119a::t_6aa6a87fefe9f8 2,5-8,10-11,15-18
+tests/pages/shell-page.ts
+  s_d708f21f8b119a::t_716a57e1538557 1-35
+tests/split.test.ts
+  s_d708f21f8b119a::t_8a093072b512ba 3-5
+  s_d708f21f8b119a::t_f3b12753d61640 120-138
+tests/web/menu-resilience.spec.ts
+  s_d708f21f8b119a::t_192a4fec40f952 2-5,9-11,15-30
+src/logic/bill-text.ts
+  s_d708f21f8b119a::t_9aebe81fa57437 8-16,38
+src/ui/render.ts
+  s_d708f21f8b119a::t_9aebe81fa57437 8,217
+tests/web/layout.spec.ts
+  s_d708f21f8b119a::t_82591cd69929a5 1,4,8-10,15,20
+  s_d708f21f8b119a::t_249b6d07807a9f 2-3,16,21-22
+tests/web/split.spec.ts
+  s_d708f21f8b119a::t_de1ce15ae418f1 3-5,8-9,12-15,18-21,24-27,30-32,35-40,43-47,49-51,56,59-64,66,69,71,74-75,77-80,84-86,88,90-91,96-110
+tests/split-storage.test.ts
+  s_d708f21f8b119a::t_34f8955144449d 1-40
+ARCHITECTURE.md
+  s_d708f21f8b119a::t_c7e4ce21a267c3 3,15-16,18,27,29
+src/integrations/storage.ts
+  s_d708f21f8b119a::t_9aebe81fa57437 12
+  s_d708f21f8b119a::t_4c64be9fc0e86e 3
+  s_d708f21f8b119a::t_ed9adf2650158a 13-23
+tests/view-model.test.ts
+  s_d708f21f8b119a::t_62bd73f4f15cdc 1-33
+src/strings/th.ts
+  s_d708f21f8b119a::t_c9ebf07c7109b9 36-37,317-318
+src/logic/view-model.ts
+  s_d708f21f8b119a::t_9aebe81fa57437 13-22,105-107,125,144-147
+src/logic/cells.ts
+  s_d708f21f8b119a::t_41d0a69b1a71c5 92-105
+tests/storage.test.ts
+  s_d708f21f8b119a::t_91b8a533146abb 1-22
+  s_d708f21f8b119a::t_8a46b6908e1837 23-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a874ba5d2cc7a18f7e3916eb18fc718369791dfc",
+  "prompts": {},
+  "sessions": {
+    "s_1af9b8a5a4d097": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "40ab957d-2e6d-430c-9fe6-fbd89d849ed3",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    },
+    "s_58d30659668196": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5ce26c0-56ba-4c02-a33b-9d1e02d66c69",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    },
+    "s_d708f21f8b119a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1bfbf926-8499-4b9a-89d8-0e604fa4fe05",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
