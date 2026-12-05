@@ -61,6 +61,10 @@ export class SushiPage extends ShellPage {
     await this.page.locator(`[data-action="mode"][data-mode="${mode}"]`).click();
   }
 
+  async addPerson(): Promise<void> {
+    await this.page.locator('[data-action="add-person"]').click();
+  }
+
   personNameInput(index: number): Locator { return this.page.locator('.person-chip input[data-change="person-name"]').nth(index); }
   removePersonButton(index: number): Locator { return this.page.locator('.person-chip [data-action="remove-person"]').nth(index); }
   activeNameInput(): Locator { return this.page.locator('.person-chip.is-active input'); }

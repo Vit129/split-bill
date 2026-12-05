@@ -72,17 +72,17 @@ test('[FE-IT] sushi: adding more of the same extra never goes above 99', async (
   await expect(sushi.extraQty()).toHaveText('99');
 });
 
-test('[FE-IT] sushi: removing a person is refused when their plates would push the shared pool over 999', async ({ page }) => {
+test('[FE-IT] sushi: removing a person deletes their plates and extras instead of moving them to shared', async ({ page }) => {
   const sushi = new SushiPage(page);
   await sushi.goto();
-  await sushi.seedStorage(CELLS_KEY, {
-    'cfg:mode': cell('person'),
-    'person:p_default1': cell({ n: 'A', o: 1 }),
-    'person:p_default2': cell({ n: 'B', o: 2 }),
-    'brand:sushiro:plate:p_default1:red': cell(600),
-    'brand:sushiro:plate:shared:red': cell(600),
-  });
-  await sushi.removePersonButton(0).click();
-  await expect(sushi.toast()).toHaveText(STRINGS.ERR_PLATES_OVER_LIMIT);
-  await expect(sushi.personNameInput(0)).toHaveValue('A');
+  await sushi.setMode('person');
+  await sushi.addPerson();
+  await sushi.addPlate('red');
+  await sushi.addCustomExtra('Matcha', '60');
+  await expect(sushi.grandTotal()).not.toHaveText('0.00 ฿');
+
+  await sushi.removePersonButton(2).click();
+  await expect(sushi.personNameInput(2)).toHaveCount(0);
+  await expect(sushi.grandTotal()).toHaveText('0.00 ฿');
+  await expect(sushi.extraQty()).toHaveCount(0);
 });

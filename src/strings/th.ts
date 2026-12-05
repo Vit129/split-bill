@@ -33,7 +33,6 @@ export const STRINGS = {
   SHARED_POOL: 'กองกลาง (หารทุกคน)',
   ACTIVE_TARGET: (name: string | number) => `กำลังนับให้: ${name}`,
   DEFAULT_PERSON_NAME: (n: string | number) => `คนที่ ${n}`,
-  ERR_PLATES_OVER_LIMIT: 'ลบไม่ได้ จานรวมในกองกลางจะเกิน 999 จาน',
   AMOUNT_RANGE: (min: string | number, max: string | number) => `${min}–${max}`,
   ERR_LAST_PERSON: 'ต้องมีผู้ร่วมโต๊ะอย่างน้อย 1 คน',
   EQUAL_TAX_SPLIT: 'หาร SC + VAT เท่ากัน (กรณีพิเศษ)',
