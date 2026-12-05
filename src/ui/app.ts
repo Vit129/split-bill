@@ -185,7 +185,7 @@ function setPlate(brandId: BrandId, owner: string, plateId: string, count: numbe
   commit([[cellsKey.plate(brandId, owner, plateId), count]]);
 }
 
-// Removing a person keeps their dishes and extras on the bill by moving them to the shared pool.
+// Removing a person also deletes their dishes and extras from the bill.
 function removePerson(personId: string): void {
   const s = currentState();
   if (s.people.length <= 1) {
@@ -193,30 +193,15 @@ function removePerson(personId: string): void {
     return;
   }
   const removed = s.people.find((p) => p.id === personId);
-  // Plate counts are capped at 999: refuse rather than silently drop plates from the bill.
-  const overLimit = BRAND_ORDER.some((brandId) => {
-    const data = s.brands[brandId];
-    return BRANDS[brandId].plates.some((plate) =>
-      (data.plates[personId]?.[plate.id] ?? 0) + (data.plates['shared']?.[plate.id] ?? 0) > 999);
-  });
-  if (overLimit) {
-    toast(STRINGS.ERR_PLATES_OVER_LIMIT);
-    return;
-  }
   const changes: [string, unknown][] = [[cellsKey.person(personId), null]];
   for (const brandId of BRAND_ORDER) {
     const data = s.brands[brandId];
     const personCounts = data.plates[personId] ?? {};
-    const sharedCounts = data.plates['shared'] ?? {};
     for (const plate of BRANDS[brandId].plates) {
-      const moved = personCounts[plate.id] ?? 0;
-      if (moved > 0) {
-        changes.push([cellsKey.plate(brandId, 'shared', plate.id), (sharedCounts[plate.id] ?? 0) + moved]);
-      }
       if (personCounts[plate.id] !== undefined) changes.push([cellsKey.plate(brandId, personId, plate.id), null]);
     }
     for (const ex of data.extras.filter((e) => e.owner === personId)) {
-      changes.push([cellsKey.extra(brandId, ex.id), { n: ex.name, p: ex.price, q: ex.qty, o: 'shared' }]);
+      changes.push([cellsKey.extra(brandId, ex.id), null]);
     }
   }
   commit(changes);
