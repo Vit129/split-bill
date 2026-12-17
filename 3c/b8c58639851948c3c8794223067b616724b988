@@ -1,0 +1,22 @@
+ARCHITECTURE.md
+  h_d82339d8725694 3-5,46-60
+DESIGN.md
+  h_d82339d8725694 1-24
+PRODUCT.md
+  h_d82339d8725694 1-32
+PROJECT_STRUCTURE.md
+  h_d82339d8725694 1-44
+README.md
+  h_d82339d8725694 18,20-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3cb8c58639851948c3c8794223067b616724b988",
+  "prompts": {},
+  "humans": {
+    "h_d82339d8725694": {
+      "author": "Vit129 <vitosk129@gmail.com>"
+    }
+  }
+}
