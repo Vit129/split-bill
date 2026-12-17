@@ -1,6 +1,8 @@
 # Architecture
 
-TypeScript + Vite browser app. `src/` is organized by responsibility; the layer boundaries below are repository rules enforced by `tests/architecture-guard.test.ts` (run by `npm test`).
+> Linked docs: [README.md](README.md) | [PRODUCT.md](PRODUCT.md) | [DESIGN.md](DESIGN.md) | [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md)
+
+TypeScript + Vite browser app. `src/` is organized by responsibility; role-to-path mapping and structure deviations live in [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md). The layer boundaries below are repository rules enforced by `tests/architecture-guard.test.ts` (run by `npm test`).
 
 ## Layer map
 
@@ -41,3 +43,18 @@ On the split-bill screen, SC and VAT are calculated once on the discounted bill,
 ## Sharing
 
 Peer sharing uses WebRTC and the public Google STUN server; no TURN relay is configured, so some mobile networks may not connect. Sharing is switched off in `src/config/features.ts`.
+
+## Domain Language
+
+- **Satang:** Integer minor currency unit (100 satang = ฿1) used in `src/logic/` with largest-remainder `allocate()` so per-person shares sum exactly to the bill total (_Avoid_: float baht, rounded cents).
+- **LWW Cell (`{ v, t }`):** Device-merged state entry where `v` is value (`null` = deleted tombstone) and `t` is timestamp.
+
+## Testing & Invariants
+
+- **Architecture guard (`tests/architecture-guard.test.ts`):** AST/regex check verifying zero Thai text outside `th.ts`, zero hex colors outside `colors.ts`, zero numeric `font-size` outside `typography.ts`, zero DOM/storage/UI imports in `src/logic/`, and key completeness across `brands.ts`/`bill-presets.ts` (with a negative-control test).
+- **Money & sync invariants (`npm test`):** `allocate()` never loses satang across random bills; `setCell` never moves `t` backwards; payloads over 5000 cells or negative/malformed saved items are rejected cleanly.
+- **Browser responsive checks (`npm run test:web`):** Playwright verifies phone, tablet, and desktop layouts through Page Objects in `tests/pages/`.
+
+## Decisions & ADRs
+
+No separate ADR files recorded; core decisions (integer satang, LWW sync cap, `SHARE_ENABLED = false`) are captured above.

@@ -15,16 +15,12 @@ npm run test:web   # browser tests at phone, tablet and desktop sizes (Playwrigh
 
 `npm start 2` runs an option without the menu, which is handy for scripts and CI.
 
-## Project layout
+## Docs
 
-- `src/logic/`: calculations, validation and state transforms.
-- `src/config/`: colours, typography, brands, presets and feature switches.
-- `src/strings/th.ts`: Thai language text.
-- `src/integrations/`: browser storage and peer sharing.
-- `src/ui/`: rendering, event handling and styles.
-- `tests/`: Node unit tests and fixtures; `tests/web/`: Playwright browser tests.
-
-See [ARCHITECTURE.md](ARCHITECTURE.md) for import boundaries and literal placement rules.
+- [PRODUCT.md](PRODUCT.md) — product scope, features, and business/tax mode terms
+- [DESIGN.md](DESIGN.md) — design tokens, screens, and Thai copy conventions
+- [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) — folder tree, role-to-path guard map, and test commands
+- [ARCHITECTURE.md](ARCHITECTURE.md) — layer rules, data/money model, domain language, and testing invariants
 
 ## Licence
 
