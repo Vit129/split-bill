@@ -2,7 +2,7 @@
 //   patch | minor | major  -> new semver, changelog heading, commit, tag
 //   skip                   -> verify the current version and optionally push the branch
 // Usage: node scripts/release.js [patch|minor|major|skip] [--dry-run] [--push]
-// Without --push nothing leaves this machine: the commit and tag stay local.
+// Without --push nothing leaves this machine: the commit and tag stay local. With --push the site is deployed too.
 import { execSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import readline from 'node:readline';
@@ -72,7 +72,10 @@ async function main() {
 
   if (push && !sh('git remote').split('\n').includes('origin')) throw new Error('No "origin" remote is configured.');
   if (choice === 'skip') {
-    if (push) run('git', ['push', 'origin', branch]);
+    if (push) {
+      run('git', ['push', 'origin', branch]);
+      run('npm', ['run', 'deploy']);
+    }
     console.log(`Version ${current} verified.`);
     return;
   }
@@ -99,6 +102,7 @@ async function main() {
   const notes = path('.tmp/release-notes.md');
   run('git', ['cliff', '--tag', `v${version}`, '--latest', '--strip', 'header', '--output', notes.pathname]);
   run('gh', ['release', 'create', `v${version}`, '--title', `v${version}`, '--notes-file', notes.pathname]);
+  run('npm', ['run', 'deploy']);
 }
 
 main().catch((err) => {
