@@ -7,6 +7,7 @@ Browser app for counting sushi plates and splitting restaurant bills by item, wi
 ```bash
 npm install
 npm start          # menu: dev server, tests, build, preview, release
+npm run deploy     # publish main to GitHub Pages from this machine (gh-pages branch)
 npm run dev        # dev server at http://localhost:5173
 npm run build      # tests + typecheck + static build into dist/
 npm test           # unit tests (Node 22.18+ runs the TypeScript directly)

@@ -18,7 +18,7 @@ kaiten-sushi-calc/
     fixtures/            shared test scenarios
     pages/               Playwright page objects (sushi-page.ts, split-page.ts, shell-page.ts)
     web/                 Playwright browser tests (phone, tablet, desktop)
-  scripts/               start/release helpers
+  scripts/               start/release/deploy helpers
 ```
 
 ## Role to path
