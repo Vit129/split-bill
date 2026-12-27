@@ -14,7 +14,7 @@ npm test           # unit tests (Node 22.18+ runs the TypeScript directly)
 npm run test:web   # browser tests at phone, tablet and desktop sizes (Playwright)
 ```
 
-`npm start 2` runs an option without the menu, which is handy for scripts and CI.
+`npm start 2` runs an option without the menu, which is handy for scripts.
 
 ## Docs
 
