@@ -17,3 +17,17 @@ test('[FE-IT] split: Katsu Midori plate table shows all 12 patterns on the sushi
   await sushi.brandTab('Katsu Midori').click();
   await expect(sushi.plateRows()).toHaveCount(12);
 });
+
+test('[FE-IT] sushi: the selected person chip stays readable in every brand', async ({ page }) => {
+  const sushi = new SushiPage(page);
+  await sushi.goto();
+  await sushi.setMode('person');
+  for (const tab of await sushi.brandTabs().all()) {
+    await tab.click();
+    const brand = (await tab.innerText()).trim();
+    await sushi.sharedChip().click();
+    expect.soft(await sushi.contrast(sushi.sharedChipLabel()), `shared label, ${brand}`).toBeGreaterThanOrEqual(4.5);
+    await sushi.personNameInput(0).click();
+    expect.soft(await sushi.contrast(sushi.activeRemoveButton()), `remove button, ${brand}`).toBeGreaterThanOrEqual(4.5);
+  }
+});
