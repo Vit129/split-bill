@@ -70,4 +70,22 @@ export class SushiPage extends ShellPage {
   activeNameInput(): Locator { return this.page.locator('.person-chip.is-active input'); }
   extraQty(): Locator { return this.page.locator('.extra-row .qty'); }
   plateInput(color: string): Locator { return this.page.locator(`input[data-change="plate-input"][data-plate="${color}"]`); }
+  sharedChip(): Locator { return this.page.locator('.person-chip[data-target="shared"]'); }
+  sharedChipLabel(): Locator { return this.sharedChip().locator('span'); }
+  activeRemoveButton(): Locator { return this.page.locator('.person-chip.is-active [data-action="remove-person"]'); }
+
+  // WCAG contrast of an element's text on the nearest opaque background behind it.
+  contrast(target: Locator): Promise<number> {
+    return target.evaluate((el) => {
+      const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }) as [number, number, number];
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      let bg: Element = el;
+      while (bg.parentElement && rgb(getComputedStyle(bg).backgroundColor)[3] === 0) bg = bg.parentElement;
+      const [hi, lo] = [lum(rgb(getComputedStyle(el).color)), lum(rgb(getComputedStyle(bg).backgroundColor))].sort((a, b) => b - a) as [number, number];
+      return (hi + 0.05) / (lo + 0.05);
+    });
+  }
 }

@@ -136,13 +136,13 @@ components:
     rounded: "{rounded.tag}"
     typography: "{typography.micro}"
   person-chip-active-sushiro:
-    backgroundColor: "{colors.brand.sushiro-primary}"
+    backgroundColor: "{colors.brand.sushiro-soft}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
     typography: "{typography.body}"
   person-chip-active-remove-sushiro:
-    backgroundColor: "{colors.brand.sushiro-primary}"
-    textColor: "{colors.muted}"
+    backgroundColor: "{colors.brand.sushiro-soft}"
+    textColor: "{colors.ink-soft}"
   brand-tab-active-sushiro:
     backgroundColor: "{colors.brand.sushiro-primary}"
     textColor: "{colors.surface}"
@@ -213,8 +213,8 @@ The `components` YAML block records 18 real text/background pairs verified in `s
 - `status-ok`, `status-warn`, `status-danger`: semantic status text on `surface` (`.level-ok`, `.status-connected`, `.level-warn`, `.level-over`, `.status-failed`).
 - `btn-primary`, `grand-muted`: dark `ink` containers (`.btn-primary`, `.grand`, `.toast`, `.tab.is-active`, `.split-mark`) with `surface` or `line` text.
 - `receipt-tag-sushiro`: brand soft background with primary text on the receipt `.tag`. `.chip-tax` declares the same colors, but the later `.chip` rule overrides it, so that badge renders as `ink` on `surface`.
-- `person-chip-active-sushiro`, `person-chip-active-remove-sushiro`: the label and the ✕ button on the selected person chip (`.person-chip.is-active`).
-- **Known contrast gaps (AA asks for 4.5:1):** the ✕ on a selected person chip is 1.04:1 to 3.03:1 depending on the brand, its label is as low as 1.21:1 (`onodera`), and the receipt tag is 3.84:1 for `hama` and 3.35:1 for `genki`.
+- `person-chip-active-sushiro`, `person-chip-active-remove-sushiro`: the label and the ✕ button on the selected person chip (`.person-chip.is-active`): brand soft background with a brand primary outline.
+- **Known contrast gaps (AA asks for 4.5:1):** the receipt tag is 3.84:1 for `hama` and 3.35:1 for `genki`.
 - `brand-tab-active-sushiro`, `brand-tab-active-hama`, `brand-tab-active-genki`: active `.brand-tab.is-active` buttons with `surface` text on brand primary backgrounds. `katsumidori` and `onodera` use the same CSS rule dynamically via `--brand-tab`, and non-default brands also swap `--brand-primary`, `--brand-soft`, and `--brand-border` on `.tag`, `.person-chip.is-active`, `.btn-ghost`, `.btn-danger`, `.step-primary`, `.chip.is-active`, `.accent`, and `.preset-price`.
 - **Plate Swatches:** No component entry is listed for `plate.*` because `.plate-swatch` places the price text inside `.plate-inner` (`background: var(--surface); color: var(--ink)`), so no text sits directly on a plate color.
 
