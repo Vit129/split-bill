@@ -33,6 +33,8 @@ export class SushiPage extends ShellPage {
   shareButton(): Locator { return this.page.locator('[data-action="open-share"]'); }
   grandTotal(): Locator { return this.page.locator('.grand strong'); }
   receipt(): Locator { return this.page.locator('.receipt'); }
+  receiptTag(): Locator { return this.receipt().locator('.tag'); }
+  appVersion(): Locator { return this.page.locator('.app-version'); }
   toast(): Locator { return this.page.locator('#toast'); }
   copyButton(name: string): Locator { return this.page.getByRole('button', { name }); }
 
