@@ -8,7 +8,7 @@ omitted:
 colors:
   ink: "#18181B"
   ink-soft: "#3F3F46"
-  muted: "#71717A"
+  muted: "#6B6B74"
   line: "#E4E4E7"
   canvas: "#F4F4F5"
   surface: "#FFFFFF"
@@ -37,7 +37,7 @@ colors:
     sushiro-primary: "#D7000F"
     sushiro-soft: "#FEF2F2"
     sushiro-border: "#FECACA"
-    hama-primary: "#0284C7"
+    hama-primary: "#0369A1"
     hama-soft: "#F0F9FF"
     hama-border: "#BAE6FD"
     katsumidori-primary: "#B45309"
@@ -46,7 +46,7 @@ colors:
     onodera-primary: "#1E293B"
     onodera-soft: "#F1F5F9"
     onodera-border: "#CBD5E1"
-    genki-primary: "#EA580C"
+    genki-primary: "#C2410C"
     genki-soft: "#FFF7ED"
     genki-border: "#FED7AA"
 typography:
@@ -214,7 +214,7 @@ The `components` YAML block records 18 real text/background pairs verified in `s
 - `btn-primary`, `grand-muted`: dark `ink` containers (`.btn-primary`, `.grand`, `.toast`, `.tab.is-active`, `.split-mark`) with `surface` or `line` text.
 - `receipt-tag-sushiro`: brand soft background with primary text on the receipt `.tag`. `.chip-tax` declares the same colors, but the later `.chip` rule overrides it, so that badge renders as `ink` on `surface`.
 - `person-chip-active-sushiro`, `person-chip-active-remove-sushiro`: the label and the ✕ button on the selected person chip (`.person-chip.is-active`): brand soft background with a brand primary outline.
-- **Known contrast gaps (AA asks for 4.5:1):** the receipt tag is 3.84:1 for `hama` and 3.35:1 for `genki`.
+- **Contrast:** every brand primary is at least 4.5:1 against `surface` and its own soft background.
 - `brand-tab-active-sushiro`, `brand-tab-active-hama`, `brand-tab-active-genki`: active `.brand-tab.is-active` buttons with `surface` text on brand primary backgrounds. `katsumidori` and `onodera` use the same CSS rule dynamically via `--brand-tab`, and non-default brands also swap `--brand-primary`, `--brand-soft`, and `--brand-border` on `.tag`, `.person-chip.is-active`, `.btn-ghost`, `.btn-danger`, `.step-primary`, `.chip.is-active`, `.accent`, and `.preset-price`.
 - **Plate Swatches:** No component entry is listed for `plate.*` because `.plate-swatch` places the price text inside `.plate-inner` (`background: var(--surface); color: var(--ink)`), so no text sits directly on a plate color.
 

@@ -31,3 +31,15 @@ test('[FE-IT] sushi: the selected person chip stays readable in every brand', as
     expect.soft(await sushi.contrast(sushi.activeRemoveButton()), `remove button, ${brand}`).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test('[FE-IT] sushi: brand tabs, receipt tags and hints stay readable in every brand', async ({ page }) => {
+  const sushi = new SushiPage(page);
+  await sushi.goto();
+  for (const tab of await sushi.brandTabs().all()) {
+    await tab.click();
+    const brand = (await tab.innerText()).trim();
+    expect.soft(await sushi.contrast(tab), `active tab, ${brand}`).toBeGreaterThanOrEqual(4.5);
+    expect.soft(await sushi.contrast(sushi.receiptTag()), `receipt tag, ${brand}`).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(await sushi.contrast(sushi.appVersion())).toBeGreaterThanOrEqual(4.5);
+});
